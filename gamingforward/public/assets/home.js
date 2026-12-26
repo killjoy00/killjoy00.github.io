@@ -13,8 +13,6 @@
 
   function ask(focus) {
     const [q, answers, right, why] = Q[n];
-    const bar = el('div', '', 'bar'), fill = el('i');
-    fill.style.width = `${(n + 1) / Q.length * 100}%`; bar.append(fill);
     const h = el('h3', q); h.tabIndex = -1;
     const note = el('p'); note.setAttribute('aria-live', 'polite');
     const buttons = answers.map((a, i) => {
@@ -31,17 +29,16 @@
       };
       return b;
     });
-    box.replaceChildren(el('p', `Question ${n + 1} of ${Q.length}`), bar, h, ...buttons, note);
+    box.replaceChildren(el('p', `Question ${n + 1} of ${Q.length}`, 'count'), h, ...buttons, note);
     if (focus) h.focus({ preventScroll: true });
   }
 
   function done() {
-    const big = el('p', `${score} of ${Q.length}`, 'big'); big.tabIndex = -1;
-    const end = el('div', '', 'end');
+    const h = el('h3', `You got ${score} of ${Q.length}.`); h.tabIndex = -1;
     const again = el('button', 'Play again', 'next'); again.type = 'button';
     again.onclick = () => { n = score = 0; ask(true); };
-    end.append(el('p', "The app has ten new questions every day. Get it, then see how today's score stacks up."), again);
-    box.replaceChildren(big, end); big.focus({ preventScroll: true });
+    box.replaceChildren(h, el('p', 'The app has ten new questions every day.'), again);
+    h.focus({ preventScroll: true });
   }
   ask();
 }

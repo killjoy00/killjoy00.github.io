@@ -17,3 +17,5 @@ npx wrangler@4.177.0 deploy
 Deploying creates the DNS records and certificates for every hostname in `wrangler.json`.
 
 `app-ads.txt`, the privacy pages and the support pages stay on killjoy00.github.io, because the app stores and AdMob point there.
+
+Copy and look follow Pack One: `docs/PACK-ONE-WRITING-GUIDELINES.md` and `docs/DESIGN-SYSTEM.md` in mtg-ev-analyzer. Use real gameplay for pictures, not key art.

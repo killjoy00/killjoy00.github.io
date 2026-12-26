@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - claude/sharp-franklin-zir8ww
     paths:
       - 'gamingforward/**'
       - '.github/workflows/deploy-gamingforward.yml'
