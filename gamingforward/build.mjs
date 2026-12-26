@@ -2,13 +2,16 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { crc32 } from 'node:zlib';
 import { ROOT, NAME, EMAIL, YOUTUBE, games, browser } from './site.mjs';
+const allVideos = JSON.parse(readFileSync(new URL('videos.json', import.meta.url), 'utf8')).filter(v => !v.hide);
 
 const here = new URL('./', import.meta.url);
 const at = p => new URL(p, here);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const home = `https://${ROOT}/`;
 const url = g => `https://${g.slug}.${ROOT}/`;
-const mobile = games.filter(g => g.ios), roblox = games.filter(g => g.only === 'roblox');
+const mobile = games.filter(g => g.ios), roblox = games.filter(g => g.roblox && !g.ios);
+const videosFor = g => allVideos.filter(v => v.game === g.slug);
+for (const v of allVideos) if (!games.some(g => g.slug === v.game)) throw new Error(`videos.json: no game called ${v.game}`);
 const apple = g => `https://apps.apple.com/us/app/id${g.ios}`;
 const play = g => `https://play.google.com/store/apps/details?id=${g.android}`;
 const rbx = g => `https://www.roblox.com/games/${g.roblox}`;
@@ -16,7 +19,8 @@ const mb = p => `${(statSync(at(p)).size / 1e6).toFixed(1)} MB`;
 
 // Lossy WebP keeps its size in bytes 26 to 29, so pages can reserve the right space.
 const size = p => { const b = readFileSync(at(`public/assets/${p}`)); return `width="${b.readUInt16LE(26) & 0x3fff}" height="${b.readUInt16LE(28) & 0x3fff}"`; };
-const stores = g => g.ios ? [['App Store', apple(g)], ['Google Play', play(g)]] : [['Play on Roblox', rbx(g)]];
+const stores = g => [...(g.ios ? [['App Store', apple(g)]] : []), ...(g.android ? [['Google Play', play(g)]] : []), ...(g.roblox ? [['Play on Roblox', rbx(g)]] : [])];
+const other = g => games.find(o => o.slug === g.also);
 
 const urls = [];
 const page = ({ title, description, canonical, share, icon, extra = '', scripts = [], nav, body, footer, hidden }) => {
@@ -46,16 +50,18 @@ ${extra}<link rel="icon" href="/assets/icon-${icon}.webp" type="image/webp">
 <main>
 ${body}
 </main>
-<footer>${footer || `<a href="${home}privacy/">Privacy</a><a href="${home}terms/">Terms</a><a href="${home}press/">Press</a><a href="${YOUTUBE}">YouTube</a><a href="mailto:${EMAIL}">${EMAIL}</a>`}</footer>
+<footer>${footer || `<a href="${home}support/">Support</a><a href="${home}videos/">Videos</a><a href="${home}press/">Press</a><a href="${home}privacy/">Privacy</a><a href="${home}terms/">Terms</a><a href="mailto:${EMAIL}">${EMAIL}</a>`}</footer>
 ${scripts.map(s => `<script src="/assets/${s}.js"></script>\n`).join('')}</body>
 </html>
 `;
 };
 
-const video = ([id, name, short]) => `<a class="video${short ? '' : ' main'}" href="https://www.youtube.com/${short ? `shorts/${id}` : `watch?v=${id}`}" data-yt="${id}"><span class="pic"><img src="/assets/v/${id}.webp" ${size(`v/${id}.webp`)} alt="" loading="lazy"></span><span class="cap">${esc(name)}</span></a>`;
-const videos = g => {
-  const shorts = g.videos.filter(v => v[2]);
-  return g.videos.filter(v => !v[2]).map(video).join('') + (shorts.length ? `<div class="shorts">${shorts.map(video).join('')}</div>` : '');
+const video = ({ id, title, short }, cls = '') => `<a class="video${cls}" href="https://www.youtube.com/${short ? `shorts/${id}` : `watch?v=${id}`}" data-yt="${id}"><span class="pic"><img src="/assets/v/${id}.webp" ${size(`v/${id}.webp`)} alt="" loading="lazy"></span><span class="cap">${esc(title)}</span></a>`;
+// The trailer leads, then any other full videos, then Shorts.
+const videos = (g, row = 'shorts') => {
+  const list = videosFor(g), full = list.filter(v => !v.short), lead = full.find(v => /trailer/i.test(v.title)) || full[0];
+  const rest = [...full.filter(v => v !== lead), ...list.filter(v => v.short)];
+  return (lead ? video(lead, ' main') : '') + (rest.length ? `<div class="${row}">${rest.map(v => video(v, v.short ? '' : ' full')).join('')}</div>` : '');
 };
 
 const rows = list => `<ul class="list">
@@ -65,33 +71,41 @@ const plain = list => `<dl class="plain">\n${list.map(([t, d]) => `<div><dt>${t}
 
 const hub = page({
   title: `${NAME}: phone, Roblox and browser games`,
-  description: 'Games for iPhone and Android, two games on Roblox, and three games to play in a browser.',
+  description: 'Games for iPhone and Android, games on Roblox, and games to play in a browser.',
   canonical: home, share: 'home', icon: 'pop',
   body: `<h1>Games</h1>
 <p class="intro">Free to download for iPhone and Android.</p>
 ${rows(mobile)}
 <section class="part"><h2>On Roblox</h2>
-<p class="intro">Free to play. There’s also <a href="${rbx(games.find(g => g.key === 'star'))}">a Roblox version of Star/Run</a>.</p>
+<p class="intro">Free to play.</p>
 ${rows(roblox)}</section>
 <section class="part"><h2>In your browser</h2>
 ${plain(browser.map(([n, h, d]) => [`<a href="${h}">${n}</a>`, esc(d)]))}</section>`
 });
 
 const gameNav = g => `<a href="${home}">All games</a>`;
-const gameFooter = g => [...(g.support ? [['Support', g.support]] : [['Contact', `mailto:${EMAIL}`]]), ['Press kit', '/press/'], ['Privacy', '/privacy/'], ['Terms', '/terms/'], ['YouTube', YOUTUBE]].map(([t, h]) => `<a href="${h}">${t}</a>`).join('');
+const gameFooter = g => [['Support', '/support/'], ...(videosFor(g).length ? [['Videos', '/#videos']] : []), ['Press kit', '/press/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']].map(([t, h]) => `<a href="${h}">${t}</a>`).join('');
 const sub = (g, path, o) => page({ canonical: `${url(g)}${path}`, share: g.key, icon: g.key, nav: gameNav(g), footer: gameFooter(g), ...o });
 const back = g => `<p class="intro"><a href="/">${esc(g.name)}</a></p>`;
 
 const gamePage = g => sub(g, '', {
-  title: `${g.name}, ${/^[aeiou]/.test(g.kind) ? 'an' : 'a'} ${g.kind}${/game$/.test(g.kind) ? '' : ' game'} ${g.ios ? 'for iPhone and Android' : 'on Roblox'}`,
+  title: `${g.name.replace(/ on Roblox$/, '')}, ${/^[aeiou]/.test(g.kind) ? 'an' : 'a'} ${g.kind}${/\bgame\b/.test(g.kind) ? '' : ' game'} ${g.ios ? 'for iPhone and Android' : 'on Roblox'}`,
   description: g.line,
-  scripts: [g.quiz && 'home', g.videos && 'video'].filter(Boolean),
+  scripts: [g.quiz && 'home', videosFor(g).length && 'video'].filter(Boolean),
   extra: g.ios ? `<meta name="apple-itunes-app" content="app-id=${g.ios}">\n` : '',
-  body: `<div class="about"><h1>${esc(g.name)}</h1>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+  body: `<div class="about"><h1>${esc(g.name)}</h1>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}${g.also ? `<p>There’s also ${g.ios ? 'a Roblox version' : 'a phone version'}: <a href="${url(other(g))}">${esc(other(g).name)}</a>.</p>` : ''}</div>
 <p class="get">${stores(g).map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</p>
 <div class="${g.ios ? 'shots' : 'wide'}">${g.shots.map((alt, i) => `<img src="/assets/${g.key}-${i + 1}.webp" ${size(`${g.key}-${i + 1}.webp`)} alt="${esc(alt)}">`).join('')}</div>
 ${g.quiz ? '<section class="part"><h2>Try five questions</h2><div class="quiz" id="quiz"><noscript><p>The quiz needs JavaScript.</p></noscript></div></section>' : ''}
-${g.videos ? `<section class="part"><h2>Videos</h2>${g.videoNote ? `<p class="note">${esc(g.videoNote)} <a href="${rbx(g)}">Play it on Roblox</a></p>` : ''}${videos(g)}</section>` : ''}`
+${videosFor(g).length ? `<section class="part" id="videos"><h2>Videos</h2>${videos(g)}</section>` : ''}`
+});
+
+const supportPage = g => sub(g, 'support/', {
+  title: `${g.name} support`, description: `Help with ${g.name}, and how to report a problem.`,
+  body: `<div class="text"><h1>Support</h1>
+${back(g)}
+<p>Email <a href="mailto:${EMAIL}?subject=${encodeURIComponent(g.name)}">${EMAIL}</a>. Tell us what happened and which ${g.ios ? 'phone or tablet' : 'device'} you were using.</p>
+${g.ios ? readFileSync(at(`support/${g.key}.html`), 'utf8') : `<h2>Accounts and purchases</h2><p>Roblox handles accounts, Robux and refunds, so contact <a href="https://www.roblox.com/support">Roblox support</a> about those.</p>`}</div>`
 });
 
 // Press kits
@@ -110,7 +124,8 @@ ${Object.entries(g.facts).map(([k, v]) => `${k}: ${v}`).join('\n')}
 LINKS
 Website: ${url(g)}
 ${stores(g).map(([t, h]) => `${t}: ${h}`).join('\n')}
-${(g.videos || []).map(([id, n]) => `Video, ${n}: https://youtu.be/${id}`).join('\n')}${g.videos ? '\n' : ''}Press contact: ${EMAIL}
+${videosFor(g).map(v => `Video, ${v.title}: https://youtu.be/${v.id}\n`).join('')}Support: ${url(g)}support/
+Press contact: ${EMAIL}
 `;
 // A zip with no compression, since the pictures are already compressed.
 function zip(entries) {
@@ -132,8 +147,8 @@ function zip(entries) {
 const pressPage = g => {
   const kit = `/files/${g.slug}-press-kit.zip`;
   return sub(g, 'press/', {
-    title: `${g.name} press kit`, description: `Descriptions, facts, pictures${g.videos ? ', videos' : ''} and the icon for ${g.name}.`,
-    scripts: g.videos ? ['video'] : [],
+    title: `${g.name} press kit`, description: `Descriptions, facts, pictures${videosFor(g).length ? ', videos' : ''} and the icon for ${g.name}.`,
+    scripts: videosFor(g).length ? ['video'] : [],
     body: `<h1>Press kit</h1>
 ${back(g)}
 <p class="get"><a href="${kit}" download>Download everything (${mb(`dist${kit}`)})</a>${g.readyKit ? '<a href="/files/tictactoe-press-sheet.pdf">Press sheet (PDF)</a>' : ''}</p>
@@ -141,7 +156,7 @@ ${back(g)}
 <h2>Description</h2>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}</section>
 <section class="part"><h2>Facts</h2>
 ${plain([['Developer', `${NAME}${g.ios ? ', listed on the app stores as Ryan Mindell' : ', GamingForwardLLC on Roblox'}`], ...Object.entries(g.facts).map(([k, v]) => [k, esc(v)]), ['Download', stores(g).map(([t, h]) => `<a href="${h}">${t}</a>`).join(', ').replace('Play on Roblox', 'Roblox')], ['Press contact', `<a href="mailto:${EMAIL}">${EMAIL}</a>`]])}</section>
-${g.videos ? `<section class="part"><h2>Videos</h2>${g.videoNote ? `<p class="note">${esc(g.videoNote)}</p>` : ''}${g.readyKit ? '<p class="note"><a href="/files/tictactoe-trailer.mp4" download>Download the trailer (MP4)</a></p>' : ''}${videos(g)}</section>` : ''}
+${videosFor(g).length ? `<section class="part"><h2>Videos</h2>${g.readyKit ? '<p class="note"><a href="/files/tictactoe-trailer.mp4" download>Download the trailer (MP4)</a></p>' : ''}${videos(g)}</section>` : ''}
 <section class="part"><h2>Pictures</h2><p class="note">Select one to open it at full size.</p>
 <div class="files${g.ios ? '' : ' two'}">${g.files.map(([f, t]) => `<a href="/files/${g.key}/${f}.jpg"><img src="/assets/p/${g.key}-${f}.webp" ${size(`p/${g.key}-${f}.webp`)} alt="" loading="lazy"><span>${esc(t)}</span></a>`).join('')}</div></section>
 <section class="part"><h2>Icon</h2><p><a href="/files/${g.key}/icon.png"><img class="icon" src="/files/${g.key}/icon.png" width="128" height="128" alt="${esc(g.name)} icon" loading="lazy" style="margin-top:16px"></a></p></section>`
@@ -159,7 +174,7 @@ const termsPage = g => legal(g, 'terms/', 'Terms', g.terms ? policy(`${g.key}-te
   : `<p>${esc(g.name)} runs on Roblox, so the <a href="${robloxTerms}">Roblox terms of use</a> apply.</p>`);
 
 const hubPage = (path, title, description, body, scripts) => page({ title: `${title}: ${NAME}`, description, canonical: `${home}${path}`, share: 'home', icon: 'pop', body: `<h1>${title}</h1>\n${body}`, scripts });
-const perGame = (path, list = games) => plain(list.map(g => [esc(g.name), `<a href="${url(g)}${path}/" aria-label="${esc(g.name)}">${{ privacy: 'Privacy policy', terms: 'Terms', press: 'Press kit' }[path]}</a>`]));
+const perGame = (path, list = games) => plain(list.map(g => [esc(g.name), `<a href="${url(g)}${path}/" aria-label="${esc(g.name)}">${{ support: 'Support', privacy: 'Privacy policy', terms: 'Terms', press: 'Press kit' }[path]}</a>`]));
 
 rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'));
@@ -181,8 +196,10 @@ for (const g of games) {
 }
 
 put('index.html', hub);
-put('videos/index.html', hubPage('videos/', 'Videos', 'Trailers and clips from Gaming Forward games.', `<p class="intro">They’re all on <a href="${YOUTUBE}">our YouTube channel</a> too.</p>
-${games.filter(g => g.videos).map(g => `<section class="part"><h2><a href="${url(g)}">${esc(g.name)}</a></h2>${g.videoNote ? `<p class="note">${esc(g.videoNote)}</p>` : ''}${videos(g)}</section>`).join('\n')}`, ['video']));
+put('videos/index.html', hubPage('videos/', 'Videos', 'Trailers and clips from Gaming Forward games.', games.filter(g => videosFor(g).length).map(g => `<section class="part reel"><h2><a href="${url(g)}">${esc(g.name)}</a></h2>${videos(g, 'thumbs')}</section>`).join('\n') + `
+<p class="note" style="margin-top:40px"><a href="${YOUTUBE}">Gaming Forward on YouTube</a></p>`, ['video']));
+put('support/index.html', hubPage('support/', 'Support', 'Help with Gaming Forward games.', `<p class="intro">Pick a game for common questions, or email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+${perGame('support')}`));
 put('press/index.html', hubPage('press/', 'Press', 'Press kits for every Gaming Forward game.', `<p class="intro">Each kit has descriptions, facts, pictures and the icon. For anything else, email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 ${perGame('press')}
 <p class="note" style="margin-top:20px"><a href="/videos/">All the trailers and clips</a></p>`));
@@ -191,6 +208,7 @@ put('privacy/index.html', hubPage('privacy/', 'Privacy', 'Privacy policies for G
 put('terms/index.html', hubPage('terms/', 'Terms', 'Terms for Gaming Forward games.', perGame('terms')));
 for (const g of games) {
   put(`g/${g.slug}/index.html`, gamePage(g));
+  put(`g/${g.slug}/support/index.html`, supportPage(g));
   put(`g/${g.slug}/press/index.html`, pressPage(g));
   put(`g/${g.slug}/privacy/index.html`, privacyPage(g));
   put(`g/${g.slug}/terms/index.html`, termsPage(g));

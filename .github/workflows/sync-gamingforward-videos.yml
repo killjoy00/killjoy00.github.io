@@ -1,0 +1,42 @@
+name: Add new videos to Gaming Forward
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-gamingforward-videos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+      - name: Look for new videos
+        working-directory: gamingforward
+        run: node sync-videos.mjs
+      - name: Save them and publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add gamingforward/videos.json gamingforward/public/assets/v
+          if git diff --cached --quiet; then echo "Nothing to publish"; exit 0; fi
+          (cd gamingforward && node build.mjs)
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Add new YouTube videos to Gaming Forward"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push made with this token doesn't start other workflows, so start the deploy here.
+          gh workflow run deploy-gamingforward.yml --ref main
