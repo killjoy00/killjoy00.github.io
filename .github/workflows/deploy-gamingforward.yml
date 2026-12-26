@@ -1,0 +1,59 @@
+name: Deploy Gaming Forward
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'gamingforward/**'
+      - '.github/workflows/deploy-gamingforward.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gamingforward
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: gamingforward
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+      - name: Build
+        run: node build.mjs
+      - name: Check Cloudflare access
+        run: |
+          set -euo pipefail
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::This repository has no CLOUDFLARE_API_TOKEN secret"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::This repository has no CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
+      - name: Make sure these addresses are not used by another Worker
+        run: |
+          set -euo pipefail
+          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains" > "$RUNNER_TEMP/domains.json"
+          jq -e '.success' "$RUNNER_TEMP/domains.json" > /dev/null || { echo "::error::Cloudflare refused: $(jq -c '[.errors[]?.message]' "$RUNNER_TEMP/domains.json")"; exit 1; }
+          taken=$(jq -r --slurpfile w wrangler.json '[$w[0].routes[].pattern] as $h | .result[] | select((.hostname | IN($h[])) and .service != "gamingforward") | .hostname' "$RUNNER_TEMP/domains.json")
+          [ -z "$taken" ] || { echo "::error::Already used by another Worker: $taken"; exit 1; }
+      - name: Deploy
+        run: npx --yes wrangler@4.177.0 deploy
+      - name: Check every address
+        run: |
+          set -euo pipefail
+          for host in $(jq -r '.routes[].pattern' wrangler.json); do
+            curl --fail --silent --show-error --retry 20 --retry-delay 10 --retry-all-errors --output page.html "https://$host/"
+            grep -q "<link rel=\"canonical\" href=\"https://$host/\">" page.html || { echo "::error::Wrong page at $host"; exit 1; }
+            echo "OK https://$host/"
+          done
