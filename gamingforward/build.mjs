@@ -83,7 +83,7 @@ const sub = (g, path, o) => page({ canonical: `${url(g)}${path}`, share: g.key, 
 const back = g => `<p class="intro"><a href="/">${esc(g.name)}</a></p>`;
 
 const gamePage = g => sub(g, '', {
-  title: `${g.name}, a ${g.kind}${/game$/.test(g.kind) ? '' : ' game'} ${g.ios ? 'for iPhone and Android' : 'on Roblox'}`,
+  title: `${g.name}, ${/^[aeiou]/.test(g.kind) ? 'an' : 'a'} ${g.kind}${/game$/.test(g.kind) ? '' : ' game'} ${g.ios ? 'for iPhone and Android' : 'on Roblox'}`,
   description: g.line,
   scripts: [g.quiz && 'home', g.videos && 'video'].filter(Boolean),
   extra: g.ios ? `<meta name="apple-itunes-app" content="app-id=${g.ios}">\n` : '',
