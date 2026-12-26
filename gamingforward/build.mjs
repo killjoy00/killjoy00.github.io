@@ -68,7 +68,7 @@ const gamePage = g => page({
   body: `<div class="about"><h1>${esc(g.name)}</h1>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
 ${get(g)}
 <div class="shots">${g.shots.map((alt, i) => `<img src="/assets/${g.key}-${i + 1}.webp" width="600" height="${shotHeight(g, i)}" alt="${esc(alt)}">`).join('')}</div>
-${g.quiz ? '<section class="part"><h2>Try five questions</h2><div class="quiz" id="quiz"><noscript><p>The quiz needs JavaScript.</p></noscript></div></section>' : ''}${g.video ? '<section class="part"><h2>Trailer</h2><video controls playsinline preload="metadata" src="/assets/ttt-trailer.mp4#t=8" aria-label="Ultimate Tic/Tac/Toe trailer"></video></section>' : ''}`,
+${g.quiz ? '<section class="part"><h2>Try five questions</h2><div class="quiz" id="quiz"><noscript><p>The quiz needs JavaScript.</p></noscript></div></section>' : ''}`,
   footer: links(g.links)
 });
 

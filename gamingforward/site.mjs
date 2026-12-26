@@ -33,10 +33,10 @@ export const games = [
     links: [['Support', `${OLD}/EZTrivia/support.html`], ['Privacy', `${OLD}/EZTrivia/privacy.html`]]
   },
   {
-    slug: 'tictactoe', key: 'ttt', name: 'Ultimate Tic/Tac/Toe', kind: 'nine-board tic tac toe', ios: 6835609349, android: 'com.killjoy00.ultttt', video: true,
+    slug: 'tictactoe', key: 'ttt', name: 'Ultimate Tic/Tac/Toe', kind: 'nine-board tic tac toe', ios: 6835609349, android: 'com.killjoy00.ultttt',
     play: 'Six of the nine boards, with the one you have to play in outlined',
     line: 'Tic tac toe on nine boards. The square you pick decides which board your opponent plays next.',
-    body: ['Win a small board to claim it. Win three in a row to win the game.', 'Play against the computer on Easy, Medium or Hard, or pass one phone back and forth. On iPhone you can also play a friend online through Game Center.'],
+    body: ['The square you pick decides which board your opponent plays next. Win a small board to claim it, and win three in a row to take the game.', 'Play against the computer on Easy, Medium or Hard, or pass one phone back and forth. On iPhone you can also play a friend online through Game Center.'],
     shots: ['A game in progress, with the next board outlined', 'The first lesson of the tutorial', 'The stats screen'],
     links: [['Support', `${OLD}/Ultttt/support/`], ['Privacy', `${OLD}/Ultttt/privacy/`], ['Press kit', `${OLD}/Ultttt/press/`]]
   },

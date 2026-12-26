@@ -5,7 +5,7 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#f7f8fa;color:var(--ink);font:18px/1.5 "Source Sans 3",system-ui,sans-serif}
-img,video{display:block;max-width:100%;height:auto}
+img{display:block;max-width:100%;height:auto}
 a{color:var(--blue);text-underline-offset:3px}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -35,7 +35,6 @@ main{padding-block:44px 56px}
 .get a:hover{background:#163b5e}
 .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
 .shots img{width:100%;border-radius:18px;border:1px solid var(--line)}
-video{width:100%;max-width:720px;margin-top:16px;background:#101820}
 .quiz{margin-top:16px;border-top:2px solid var(--ink);padding-top:16px;max-width:620px;min-height:440px}
 .quiz .count{color:var(--muted);font-size:16px}
 .quiz h3{font-size:22px;line-height:1.3;font-weight:600;margin:4px 0 16px}.quiz h3:focus,.quiz .count:focus{outline:0}
@@ -45,7 +44,8 @@ video{width:100%;max-width:720px;margin-top:16px;background:#101820}
 .quiz .yes:disabled{color:#0b4a2b;border-color:#0b6b3d;background:#e8f5ed}.quiz .no:disabled{color:#8a1c1c;border-color:#b03030;background:#fbeaea}
 .quiz .next{width:auto;margin-top:14px;padding-inline:22px;background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 .quiz .next:hover{background:#163b5e}
-footer{padding-block:20px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+footer{padding-block:0 40px;color:var(--muted);font-size:16px}
+footer::before{content:"";display:block;border-top:1px solid var(--line);margin-bottom:16px}
 footer a{display:inline-block;padding:8px 18px 8px 0}
 @media(max-width:760px){
 header,main,footer{padding-inline:16px}main{padding-top:28px}
