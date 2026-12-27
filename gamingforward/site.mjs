@@ -63,7 +63,7 @@ export const games = [
     files: [['home', 'The home screen'], ['split', 'Splitting seven cards'], ['choose', 'Choosing a pile'], ['draft', 'Drafting scoring cards'], ['scoring-cards', 'The scoring cards'], ['rules', 'The rules']]
   },
   {
-    slug: 'orbrush', key: 'orb', name: 'Orb Rush', kind: 'arena game', roblox: 130425295935465,
+    slug: 'orbrush', key: 'orb', name: 'Orb Rush', kind: 'arena game', roblox: 130425295935465, robloxLink: 'https://www.roblox.com/join/6xixb',
     line: 'Collect orbs and get them to the bank before the 90 seconds run out.',
     body: ['Run around the arena picking up orbs, then carry them to the bank. Orbs only score once you bank them, so a full bag is worth nothing when time runs out.', 'There are six arenas and six modes. You play against other players and robots, on a computer or a phone.'],
     shots: ['Players collecting orbs around the bank in Lost Temple', 'Players collecting orbs around the bank in Sky Circuit'],
@@ -71,7 +71,7 @@ export const games = [
     files: [['trailer-lost-temple', 'Lost Temple, from the trailer'], ['trailer-sky-circuit', 'Sky Circuit, from the trailer'], ['gameplay', 'Orbs around the bank'], ['art-neon-stadium', 'Neon Stadium artwork'], ['art-sky-circuit', 'Sky Circuit artwork'], ['art-lost-temple', 'Lost Temple artwork'], ['art-reactor-core', 'Reactor Core artwork']]
   },
   {
-    slug: 'princesspower', key: 'princess', name: 'Princess Power Tower Defense', kind: 'tower defense game', roblox: 121951768917956,
+    slug: 'princesspower', key: 'princess', name: 'Princess Power Tower Defense', kind: 'tower defense game', roblox: 121951768917956, robloxLink: 'https://www.roblox.com/join/xj1lw',
     line: 'A tower defense game where your outfit powers up the towers near you.',
     body: ['Pick a gown, tiara, slippers and hairstyle, then go and defend Moonrose Castle. There are 12 towers to build along two roads, and they get stronger when you stand near them.', 'There are 15 waves, and the Mirror Witch is at the end. If you win, you can keep going in Endless Night until the castle gate falls. Play alone or with up to three friends.', 'You can earn pets that follow you and add a small power. Between battles, dress up to a theme and walk the runway in the Fashion Show.'],
     shots: ['Moonrose Castle at the end of two roads', 'Gowns in the Royal Dressing Room', 'A player standing among their towers', 'A sloth pet next to a tower'],
@@ -79,7 +79,7 @@ export const games = [
     files: [['towers', 'A sloth pet and a tower'], ['castle', 'Moonrose Castle'], ['dressing-room', 'The Royal Dressing Room'], ['battle', 'Towers near the player'], ['two-roads', 'Towers along the road'], ['tiara', 'Casting a tiara']]
   },
   {
-    slug: 'starrunroblox', key: 'rstar', name: 'Star/Run on Roblox', kind: 'space shooter', roblox: 94083437446941, also: 'starrun',
+    slug: 'starrunroblox', key: 'rstar', name: 'Star/Run on Roblox', kind: 'space shooter', roblox: 94083437446941, robloxLink: 'https://www.roblox.com/join/9zegq', also: 'starrun',
     line: 'The Roblox version of Star/Run, with a mode where two to four players fly together.',
     body: ['Your ship flies and shoots by itself. You choose when to use its abilities, and which upgrade to take each time you level up.', 'There are seven ships and four worlds with a boss in each, then an endless mode. In Convoy, two to four players share one fight. There’s also a daily run that’s the same for everyone.'],
     shots: ['A ship blocking the Storm Carrier’s beam with its shield', 'A ship firing at the Crucible Engine and its escorts', 'Choosing one of three upgrades', 'A shielded ship facing a wave of enemies in the Debris Belt', 'The Void Regent charging a beam', 'A ship lifting off from the Starport'],
