@@ -8,6 +8,7 @@ The games home page, plus one page per game on its own subdomain. One Cloudflare
 - `support/`: the common questions on each phone game's support page.
 - `worker.mjs`: picks the page from the hostname.
 - `public/assets/`: styles, quiz, fonts and pictures.
+- `swap-picture.py`: replaces one picture everywhere it's used. See Pictures below.
 - `public/files/<key>/`: full-size press pictures and icons. The build zips each folder into that game's press kit. Ultimate Tic/Tac/Toe uses the kit already in `../Ultttt/press/`.
 - `policies/`: copies of the published privacy policies and terms. After a policy changes at its source, run `node sync-policies.mjs` and rebuild.
 
@@ -21,6 +22,20 @@ npx wrangler@4.177.0 deploy
 Deploying creates the DNS records and certificates for every hostname in `wrangler.json`.
 
 `app-ads.txt` and the original privacy and support pages stay on killjoy00.github.io, because the app stores and AdMob point there.
+
+## Pictures
+
+To replace a picture, give the game's slug, the slot and the new file:
+
+```
+python3 swap-picture.py princesspower play ~/new-picture.png
+```
+
+The slots are `play` (home page), `share` (link previews), `1`, `2` and so on (game page, in order), `icon`, or a press picture's name such as `castle`. It crops around the middle and saves every size. Add `--at 0.2` to keep more of the left (0) or right (1), or the top or bottom on a tall picture. If the picture shows something different, change its description in `site.mjs`: `shots` for the game page, `files` for press pictures.
+
+## Roblox links
+
+A Roblox Share Link lets Creator Dashboard show how many players come from this site. Make one in Creations > Share Links with custom launch data `web_home`, then add it to the game in `site.mjs` as `robloxLink`. The home page, game page and press kit all use it. A game without one links to its normal Roblox page.
 
 New videos need the game's name in the title. For Star/Run and EZ Trivia, put Roblox in the title too if it shows the Roblox version. A video that names no game, or more than one, is left off. To change a title, move a video to another game or hide it (`"hide": true`), edit `videos.json`.
 
