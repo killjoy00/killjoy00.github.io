@@ -14,7 +14,8 @@ const videosFor = g => allVideos.filter(v => v.game === g.slug);
 for (const v of allVideos) if (!games.some(g => g.slug === v.game)) throw new Error(`videos.json: no game called ${v.game}`);
 const apple = g => `https://apps.apple.com/us/app/id${g.ios}`;
 const play = g => `https://play.google.com/store/apps/details?id=${g.android}`;
-const rbx = g => `https://www.roblox.com/games/${g.roblox}`;
+const rbx = g => g.robloxLink || `https://www.roblox.com/games/${g.roblox}`;
+for (const g of games) if (g.robloxLink && !/^https:\/\/(www\.roblox\.com|ro\.blox\.com)\/\S+$/.test(g.robloxLink)) throw new Error(`site.mjs: ${g.name} has a share link that isn’t a Roblox address`);
 const mb = p => `${(statSync(at(p)).size / 1e6).toFixed(1)} MB`;
 
 // Lossy WebP keeps its size in bytes 26 to 29, so pages can reserve the right space.
@@ -65,7 +66,7 @@ const videos = (g, row = 'shorts') => {
 };
 
 const rows = list => `<ul class="list">
-${list.map((g, i) => `<li><a href="${url(g)}" tabindex="-1" aria-hidden="true"><img src="/assets/${g.key}-play.webp" width="720" height="480" alt=""${g.ios && i < 2 ? '' : ' loading="lazy"'}></a><div><h2><a href="${url(g)}">${esc(g.name)}</a></h2><p>${esc(g.line)}</p><div class="links">${stores(g).map(([t, h]) => `<a href="${h}" aria-label="${esc(g.name)}: ${t}">${t}</a>`).join('')}</div></div></li>`).join('\n')}
+${list.map((g, i) => `<li><a href="${url(g)}" tabindex="-1" aria-hidden="true"><img src="/assets/${g.key}-play.webp" width="720" height="480" alt=""${g.ios && i < 2 ? '' : ' loading="lazy"'}></a><div><h2><a href="${url(g)}">${esc(g.name)}</a></h2><p>${esc(g.line)}</p><div class="links">${stores(g).map(([t, h]) => `<a${g.ios ? '' : ' class="button"'} href="${esc(h)}" aria-label="${esc(g.name)}: ${t}">${t}</a>`).join('')}</div></div></li>`).join('\n')}
 </ul>`;
 const plain = list => `<dl class="plain">\n${list.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n')}\n</dl>`;
 
@@ -94,7 +95,7 @@ const gamePage = g => sub(g, '', {
   scripts: [g.quiz && 'home', videosFor(g).length && 'video'].filter(Boolean),
   extra: g.ios ? `<meta name="apple-itunes-app" content="app-id=${g.ios}">\n` : '',
   body: `<div class="about"><h1>${esc(g.name)}</h1>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}${g.also ? `<p>There’s also ${g.ios ? 'a Roblox version' : 'a phone version'}: <a href="${url(other(g))}">${esc(other(g).name)}</a>.</p>` : ''}</div>
-<p class="get">${stores(g).map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</p>
+<p class="get">${stores(g).map(([t, h]) => `<a href="${esc(h)}">${t}</a>`).join('')}</p>
 <div class="${g.ios ? 'shots' : 'wide'}">${g.shots.map((alt, i) => `<img src="/assets/${g.key}-${i + 1}.webp" ${size(`${g.key}-${i + 1}.webp`)} alt="${esc(alt)}">`).join('')}</div>
 ${g.quiz ? '<section class="part"><h2>Try five questions</h2><div class="quiz" id="quiz"><noscript><p>The quiz needs JavaScript.</p></noscript></div></section>' : ''}
 ${videosFor(g).length ? `<section class="part" id="videos"><h2>Videos</h2>${videos(g)}</section>` : ''}`
@@ -155,7 +156,7 @@ ${back(g)}
 <section class="part text"><h2>Short description</h2><p>${esc(g.line)}</p>
 <h2>Description</h2>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}</section>
 <section class="part"><h2>Facts</h2>
-${plain([['Developer', `${NAME}${g.ios ? ', listed on the app stores as Ryan Mindell' : ', GamingForwardLLC on Roblox'}`], ...Object.entries(g.facts).map(([k, v]) => [k, esc(v)]), ['Download', stores(g).map(([t, h]) => `<a href="${h}">${t}</a>`).join(', ').replace('Play on Roblox', 'Roblox')], ['Press contact', `<a href="mailto:${EMAIL}">${EMAIL}</a>`]])}</section>
+${plain([['Developer', `${NAME}${g.ios ? ', listed on the app stores as Ryan Mindell' : ', GamingForwardLLC on Roblox'}`], ...Object.entries(g.facts).map(([k, v]) => [k, esc(v)]), ['Download', stores(g).map(([t, h]) => `<a href="${esc(h)}">${t}</a>`).join(', ').replace('Play on Roblox', 'Roblox')], ['Press contact', `<a href="mailto:${EMAIL}">${EMAIL}</a>`]])}</section>
 ${videosFor(g).length ? `<section class="part"><h2>Videos</h2>${g.readyKit ? '<p class="note"><a href="/files/tictactoe-trailer.mp4" download>Download the trailer (MP4)</a></p>' : ''}${videos(g)}</section>` : ''}
 <section class="part"><h2>Pictures</h2><p class="note">Select one to open it at full size.</p>
 <div class="files${g.ios ? '' : ' two'}">${g.files.map(([f, t]) => `<a href="/files/${g.key}/${f}.jpg"><img src="/assets/p/${g.key}-${f}.webp" ${size(`p/${g.key}-${f}.webp`)} alt="" loading="lazy"><span>${esc(t)}</span></a>`).join('')}</div></section>

@@ -8,7 +8,8 @@ export const YOUTUBE_ID = 'UCDon7DiR19PjstfvKWdhVmA';
 const OLD = 'https://killjoy00.github.io';
 
 // Each game is served at https://<slug>.<ROOT>/
-// `ios` and `android` add the store buttons and `roblox` adds the Roblox button. `also` links a game's phone and Roblox versions.
+// `ios` and `android` add the store buttons and `roblox` adds the Roblox button. `robloxLink` is the game's Roblox Share Link (launch data web_home),
+// which counts visits from this site. Without one, the button opens the game's normal Roblox page. `also` links a game's phone and Roblox versions.
 // Videos are in videos.json, which updates itself from YouTube.
 // Copy follows docs/PACK-ONE-WRITING-GUIDELINES.md in mtg-ev-analyzer: say what the player does, skip the pitch.
 export const games = [
@@ -72,7 +73,7 @@ export const games = [
   {
     slug: 'princesspower', key: 'princess', name: 'Princess Power Tower Defense', kind: 'tower defense game', roblox: 121951768917956,
     line: 'A tower defense game where your outfit powers up the towers near you.',
-    body: ['Pick a gown, tiara and slippers in the dressing room, then go and defend Moonrose Castle. Build towers along two roads and stand near them to make them stronger.', 'There are 15 waves in three chapters, and the Mirror Witch is at the end. Play alone or with up to three friends.'],
+    body: ['Pick a gown, tiara, slippers and hairstyle, then go and defend Moonrose Castle. There are 12 towers to build along two roads, and they get stronger when you stand near them.', 'There are 15 waves, and the Mirror Witch is at the end. If you win, you can keep going in Endless Night until the castle gate falls. Play alone or with up to three friends.', 'You can earn pets that follow you and add a small power. Between battles, dress up to a theme and walk the runway in the Fashion Show.'],
     shots: ['Moonrose Castle at the end of two roads', 'Gowns in the Royal Dressing Room', 'A player standing among their towers', 'A sloth pet next to a tower'],
     facts: { Genre: 'Tower defense', Platforms: 'Roblox', Price: 'Free to play', Players: '1 to 4' },
     files: [['towers', 'A sloth pet and a tower'], ['castle', 'Moonrose Castle'], ['dressing-room', 'The Royal Dressing Room'], ['battle', 'Towers near the player'], ['two-roads', 'Towers along the road'], ['tiara', 'Casting a tiara']]
