@@ -1,6 +1,7 @@
 // Copies the published policies into policies/, so the site shows the same text as the originals the stores link to.
 // Run it after a policy changes: node sync-policies.mjs (behind a proxy, set NODE_USE_ENV_PROXY=1)
 import { writeFileSync } from 'node:fs';
+import { EMAIL, ROOT } from './site.mjs';
 const RAW = 'https://raw.githubusercontent.com/killjoy00', WEB = 'https://killjoy00.github.io';
 const sources = {
   'pop-privacy': `${RAW}/Poplegends/main/PRIVACY.md`, 'pop-terms': `${RAW}/Poplegends/main/TERMS.md`,
@@ -12,13 +13,15 @@ const own = { 'Poplegends/blob/main/PRIVACY.md': '/privacy/', 'Poplegends/blob/m
 const link = (href, base) => {
   if (href.startsWith('#')) return href;
   const u = new URL(href, base).href;
+  if (u.endsWith(`.${ROOT}/support/`)) return '/support/';
   const hit = Object.keys(own).find(k => u.endsWith(k));
   return hit ? own[hit] : u;
 };
 
 function fromMarkdown(md, base) {
   const inline = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="${link(h, base)}">${t}</a>`);
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="${link(h, base)}">${t}</a>`)
+    .replaceAll(EMAIL, `<a href="mailto:${EMAIL}">${EMAIL}</a>`);
   return md.replace(/\r/g, '').split(/\n{2,}/).map(b => b.trim()).filter(b => b && !/^# /.test(b)).map(b => {
     const h = b.match(/^(##+) (.*)$/);
     if (h) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
