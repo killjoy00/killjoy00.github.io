@@ -47,10 +47,10 @@ export const games = [
     slug: 'tictactoe', key: 'ttt', name: 'Ultimate Tic/Tac/Toe', kind: 'nine-board tic tac toe', ios: 6835609349, android: 'com.killjoy00.ultttt',
     play: 'Six of the nine boards, with the one you have to play in outlined',
     line: 'Tic tac toe on nine boards. The square you pick decides which board your opponent plays next.',
-    body: ['The square you pick decides which board your opponent plays next. Win a small board to claim it, and win three in a row to take the game.', 'Play against the computer on Easy, Medium or Hard, or pass one phone back and forth. On iPhone you can also play a friend online through Game Center.'],
+    body: ['The square you pick decides which board your opponent plays next. Win a small board to claim it, and win three in a row to take the game.', 'Play against the computer on Easy, Medium or Hard, or pass one phone back and forth. On iPhone and iPad you can also play a friend online through Game Center.'],
     shots: ['A game in progress, with the next board outlined', 'The first lesson of the tutorial', 'The stats screen'],
     terms: true, choices: true, readyKit: true,
-    facts: { Genre: 'Strategy', Platforms: 'iPhone and Android', Price: 'Free to download', 'On the App Store since': 'December 3, 2026', 'App Store age rating': '4+' },
+    facts: { Genre: 'Strategy', Platforms: 'iPhone, iPad and Android', Price: 'Free to download', 'On the App Store since': 'December 3, 2026', 'App Store age rating': '4+' },
     files: [['game', 'A game in progress'], ['new-game', 'Starting a game'], ['tutorial', 'The tutorial'], ['stats', 'Stats'], ['settings', 'Settings']]
   },
   {
