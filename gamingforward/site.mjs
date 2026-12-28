@@ -74,9 +74,9 @@ export const games = [
     slug: 'princesspower', key: 'princess', name: 'Princess Power Tower Defense', kind: 'tower defense game', roblox: 121951768917956, robloxLink: 'https://www.roblox.com/join/xj1lw',
     line: 'A tower defense game where your outfit powers up the towers near you.',
     body: ['Pick a gown, tiara, slippers and hairstyle, then go and defend Moonrose Castle. There are 12 towers to build along two roads, and they get stronger when you stand near them.', 'There are 15 waves, and the Mirror Witch is at the end. If you win, you can keep going in Endless Night until the castle gate falls. Play alone or with up to three friends.', 'You can earn pets that follow you and add a small power. Between battles, dress up to a theme and walk the runway in the Fashion Show.'],
-    shots: ['Moonrose Castle at the end of two roads', 'Gowns in the Royal Dressing Room', 'A player standing among their towers', 'A sloth pet next to a tower'],
+    shots: ['Moonrose Castle, with towers along two roads', 'Gowns in the Royal Dressing Room', 'A crowd of foes on the road beside a Kitty Archer tower', 'A baby dragon pet in the Royal Dressing Room', 'Walking the runway in the Fashion Show', 'A battle at night in Endless Night'],
     facts: { Genre: 'Tower defense', Platforms: 'Roblox', Price: 'Free to play', Players: '1 to 4' },
-    files: [['towers', 'A sloth pet and a tower'], ['castle', 'Moonrose Castle'], ['dressing-room', 'The Royal Dressing Room'], ['battle', 'Towers near the player'], ['two-roads', 'Towers along the road'], ['tiara', 'Casting a tiara']]
+    files: [['princess', 'The princess at Moonrose Castle'], ['castle', 'Moonrose Castle'], ['dressing-room', 'The Royal Dressing Room'], ['battle', 'A battle beside a tower'], ['two-roads', 'Towers along the road'], ['tiara', 'Casting a tiara'], ['pet', 'A baby dragon pet'], ['fashion-show', 'The Fashion Show'], ['endless-night', 'Endless Night']]
   },
   {
     slug: 'starrunroblox', key: 'rstar', name: 'Star/Run on Roblox', kind: 'space shooter', roblox: 94083437446941, robloxLink: 'https://www.roblox.com/join/9zegq', also: 'starrun',
