@@ -7,6 +7,7 @@ The games home page, plus one page per game on its own subdomain. One Cloudflare
 - `videos.json`: the videos on each game's pages. `sync-videos.mjs` adds new YouTube uploads, and the "Add new videos to Gaming Forward" workflow runs it every three hours and publishes the result.
 - `support/`: the common questions on each phone game's support page.
 - `worker.mjs`: picks the page from the hostname. It also serves the EZ Trivia browser Daily at `eztrivia.<ROOT>/daily`, from `docs/` in the EZTrivia repository. Change the Daily there, not here. The apps' shared scores link to that address, so keep it working if the domain changes.
+- `daily-counts.mjs`: counts visits, starts, finishes, shares and store taps on that Daily, as daily totals per source in the `eztrivia-daily-counts` D1 database (`daily-counts.sql`). `/daily/report?key=...` shows them; the key is the Worker's `REPORT_KEY` secret. Test with `node --test daily-counts.test.mjs`.
 - `public/assets/`: styles, quiz, fonts and pictures.
 - `swap-picture.py`: replaces one picture everywhere it's used. See Pictures below.
 - `public/files/<key>/`: full-size press pictures and icons. The build zips each folder into that game's press kit. Ultimate Tic Tac Toe uses the kit already in `../Ultttt/press/`.
