@@ -34,8 +34,8 @@ export function gameFor(title, description = '') {
 export function clean(title) {
   const parts = title.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]+/gu, '|')
     .split('|').map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const known = new Set(['roblox', 'on roblox', 'star/run', 'star run', 'ez trivia', 'under pressure', 'deep trouble', 'ultimate tic/tac/toe', ...games.map(g => g.name.toLowerCase())]);
-  return parts.filter(p => !known.has(p.toLowerCase())).join(' | ') || parts[0] || 'Video';
+  const known = new Set(['roblox', 'on roblox', 'star/run', 'star run', 'ez trivia', 'under pressure', 'deep trouble', ...games.map(g => g.name.toLowerCase())]);
+  return parts.filter(p => !known.has(p.toLowerCase().replaceAll('/', ' '))).join(' | ') || parts[0] || 'Video';
 }
 
 const decode = s => s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (all, e) => e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[e.toLowerCase()] ?? all);
