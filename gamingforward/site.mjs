@@ -34,7 +34,7 @@ export const games = [
     files: [['void-citadel', 'The Void Citadel'], ['boss', 'A boss charging a beam'], ['ion-storm', 'The Ion Storm'], ['upgrades', 'Choosing an upgrade'], ['ships', 'The ships'], ['hangar', 'The Hangar']]
   },
   {
-    slug: 'eztrivia', key: 'ez', name: 'EZ Trivia', kind: 'daily trivia', ios: 6804526553, android: 'com.rsm.eztrivia', quiz: true,
+    slug: 'eztrivia', key: 'ez', name: 'EZ Trivia', kind: 'daily trivia', ios: 6804526553, android: 'com.rsm.eztrivia', quiz: true, daily: true,
     play: 'A question asking which country the Belgian flag belongs to',
     line: 'Ten questions a day, and everyone gets the same ten.',
     body: ['Play the Daily Challenge, or pick a category and a difficulty and play as many rounds as you like.', 'You can send a friend a link to a round. They get the same ten questions in the same order, and you compare scores.'],

@@ -57,3 +57,12 @@ jobs:
             grep -q "<link rel=\"canonical\" href=\"https://$host/\">" page.html || { echo "::error::Wrong page at $host"; exit 1; }
             echo "OK https://$host/"
           done
+      - name: Check the browser Daily
+        run: |
+          set -euo pipefail
+          site="https://$(jq -r '.routes[].pattern | select(startswith("eztrivia."))' wrangler.json)"
+          for path in daily daily.js daily.css style.css daily-preview.png "daily/$(date -u +%F).json"; do
+            curl --fail --silent --show-error --retry 10 --retry-delay 10 --retry-all-errors --output daily.out "$site/$path"
+            echo "OK $site/$path"
+          done
+          jq -e '.questions | length == 10' daily.out > /dev/null
