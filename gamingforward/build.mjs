@@ -205,7 +205,7 @@ put('press/index.html', hubPage('press/', 'Press', 'Press kits for every Gaming 
 ${perGame('press')}
 <p class="note" style="margin-top:20px"><a href="/videos/">All the trailers and clips</a></p>`));
 put('privacy/index.html', hubPage('privacy/', 'Privacy', 'Privacy policies for Gaming Forward games and this website.', `${perGame('privacy')}
-<section class="part text"><h2>This website</h2><p>This website has no accounts, ads or analytics. Cloudflare hosts it and processes ordinary request information, such as your IP address, to deliver the pages. Videos come from YouTube and only load when you press play.</p><p>Questions: <a href="mailto:${EMAIL}">${EMAIL}</a></p></section>`));
+<section class="part text"><h2>This website</h2><p>This website has no accounts, ads or tracking. The one thing it counts is the EZ Trivia Daily: how many times it was opened, played and shared each day, with nothing about who did it. The <a href="https://eztrivia.${ROOT}/privacy/">EZ Trivia policy</a> has the details. Cloudflare hosts the site and processes ordinary request information, such as your IP address, to deliver the pages. Videos come from YouTube and only load when you press play.</p><p>Questions: <a href="mailto:${EMAIL}">${EMAIL}</a></p></section>`));
 put('terms/index.html', hubPage('terms/', 'Terms', 'Terms for Gaming Forward games.', perGame('terms')));
 for (const g of games) {
   put(`g/${g.slug}/index.html`, gamePage(g));
@@ -224,6 +224,8 @@ writeFileSync(at('wrangler.json'), JSON.stringify({
   name: 'gamingforward', main: 'worker.mjs', compatibility_date: '2026-12-01', workers_dev: false, preview_urls: false,
   assets: { directory: './dist', binding: 'ASSETS', run_worker_first: true, not_found_handling: '404-page' },
   vars: { ROOT },
+  // Daily totals for the EZ Trivia browser Daily. The table is in daily-counts.sql.
+  d1_databases: [{ binding: 'DB', database_name: 'eztrivia-daily-counts', database_id: 'b5f175eb-420f-4253-bd25-45012aad94d9' }],
   routes: [ROOT, ...games.map(g => `${g.slug}.${ROOT}`)].map(pattern => ({ pattern, custom_domain: true }))
 }, null, 2) + '\n');
 console.log(`Built ${urls.length} pages for ${games.length} games on ${ROOT}`);

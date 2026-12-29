@@ -1,4 +1,4 @@
-// One Worker serves every hostname: <slug>.<ROOT>/ shows that game's pages, anything else shows the hub.
+import { counts } from './daily-counts.mjs';
 
 // The browser Daily is served straight from the EZ Trivia repository's docs/, where its tests compare every day's
 // questions with the apps. Nothing about the visitor is passed on. Shared scores link to /daily, so if the site
@@ -16,6 +16,7 @@ async function daily(path, method) {
   return new Response(method === 'HEAD' ? null : found.body, { status: found.status, headers });
 }
 
+// One Worker serves every hostname: <slug>.<ROOT>/ shows that game's pages, anything else shows the hub.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -28,6 +29,7 @@ export default {
     const direct = url.pathname.match(/^\/g\/([a-z]+)(\/.*)?$/);
     if (direct) return Response.redirect(`https://${direct[1]}.${env.ROOT}${direct[2] || '/'}`, 301);
     if (sub === 'eztrivia') {
+      if (/^\/daily\/(count|report)$/.test(url.pathname)) return counts(request, env);
       if (DAILY_FILES.test(url.pathname)) return daily(url.pathname, request.method);
       if (/^\/daily(\/|\.html)$/.test(url.pathname)) {
         url.pathname = '/daily';
