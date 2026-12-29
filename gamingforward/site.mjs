@@ -44,7 +44,7 @@ export const games = [
     files: [['home', 'The home screen'], ['question', 'A question'], ['answer', 'An answer and its explanation'], ['flag-question', 'A flag question'], ['score', 'A perfect score'], ['dark-mode', 'Dark mode']]
   },
   {
-    slug: 'tictactoe', key: 'ttt', name: 'Ultimate Tic/Tac/Toe', kind: 'nine-board tic tac toe', ios: 6835609349, android: 'com.killjoy00.ultttt',
+    slug: 'tictactoe', key: 'ttt', name: 'Ultimate Tic Tac Toe', kind: 'nine-board tic tac toe', ios: 6835609349, android: 'com.killjoy00.ultttt',
     play: 'Six of the nine boards, with the one you have to play in outlined',
     line: 'Tic tac toe on nine boards. The square you pick decides which board your opponent plays next.',
     body: ['The square you pick decides which board your opponent plays next. Win a small board to claim it, and win three in a row to take the game.', 'Play against the computer on Easy, Medium or Hard, or pass one phone back and forth. You can also play online. iPhone and iPad use Game Center. On Android, find an opponent or send a friend an invitation code.'],

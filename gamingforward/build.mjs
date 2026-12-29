@@ -185,7 +185,7 @@ const put = (p, s) => { mkdirSync(new URL('./', at(`dist/${p}`)), { recursive: t
 for (const g of games) {
   const out = `files/${g.slug}-press-kit.zip`;
   if (g.readyKit) {
-    // Ultimate Tic/Tac/Toe already has a finished kit in this repository.
+    // Ultimate Tic Tac Toe already has a finished kit in this repository.
     const from = '../Ultttt/press/';
     cpSync(at(`${from}ultimate-tic-tac-toe-press-kit.zip`), at(`dist/${out}`));
     cpSync(at(`${from}ultimate-tic-tac-toe-press-sheet.pdf`), at('dist/files/tictactoe-press-sheet.pdf'));

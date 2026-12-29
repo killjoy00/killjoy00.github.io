@@ -51,7 +51,7 @@ for (const [name, url] of Object.entries(sources)) {
   if (name === 'ttt-privacy') {
     const before = out;
     out = out.replace('These information pages are hosted by GitHub Pages. Visiting the website may result in GitHub processing', 'This website is hosted by Cloudflare. Visiting it may result in Cloudflare processing');
-    if (out === before) throw new Error('The website section of the Tic/Tac/Toe policy changed. Check it by hand.');
+    if (out === before) throw new Error('The website section of the Tic Tac Toe policy changed. Check it by hand.');
   }
   writeFileSync(new URL(`policies/${name}.html`, import.meta.url), out + '\n');
   console.log(name, out.length);

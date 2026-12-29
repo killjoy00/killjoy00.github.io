@@ -9,7 +9,7 @@ The games home page, plus one page per game on its own subdomain. One Cloudflare
 - `worker.mjs`: picks the page from the hostname.
 - `public/assets/`: styles, quiz, fonts and pictures.
 - `swap-picture.py`: replaces one picture everywhere it's used. See Pictures below.
-- `public/files/<key>/`: full-size press pictures and icons. The build zips each folder into that game's press kit. Ultimate Tic/Tac/Toe uses the kit already in `../Ultttt/press/`.
+- `public/files/<key>/`: full-size press pictures and icons. The build zips each folder into that game's press kit. Ultimate Tic Tac Toe uses the kit already in `../Ultttt/press/`.
 - `policies/`: copies of the published privacy policies and terms. After a policy changes at its source, run `node sync-policies.mjs` and rebuild.
 
 Build and publish (needs a Cloudflare token for the account that holds the domain):
