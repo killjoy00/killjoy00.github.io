@@ -95,7 +95,7 @@ const gamePage = g => sub(g, '', {
   scripts: [g.quiz && 'home', videosFor(g).length && 'video'].filter(Boolean),
   extra: g.ios ? `<meta name="apple-itunes-app" content="app-id=${g.ios}">\n` : '',
   body: `<div class="about"><h1>${esc(g.name)}</h1>${g.body.map(p => `<p>${esc(p)}</p>`).join('')}${g.also ? `<p>There’s also ${g.ios ? 'a Roblox version' : 'a phone version'}: <a href="${url(other(g))}">${esc(other(g).name)}</a>.</p>` : ''}</div>
-<p class="get">${stores(g).map(([t, h]) => `<a href="${esc(h)}">${t}</a>`).join('')}</p>
+<p class="get">${[...(g.daily ? [['Play today’s ten', '/daily']] : []), ...stores(g)].map(([t, h]) => `<a href="${esc(h)}">${t}</a>`).join('')}</p>
 <div class="${g.ios ? 'shots' : 'wide'}">${g.shots.map((alt, i) => `<img src="/assets/${g.key}-${i + 1}.webp" ${size(`${g.key}-${i + 1}.webp`)} alt="${esc(alt)}">`).join('')}</div>
 ${g.quiz ? '<section class="part"><h2>Try five questions</h2><div class="quiz" id="quiz"><noscript><p>The quiz needs JavaScript.</p></noscript></div></section>' : ''}
 ${videosFor(g).length ? `<section class="part" id="videos"><h2>Videos</h2>${videos(g)}</section>` : ''}`
@@ -209,6 +209,7 @@ put('privacy/index.html', hubPage('privacy/', 'Privacy', 'Privacy policies for G
 put('terms/index.html', hubPage('terms/', 'Terms', 'Terms for Gaming Forward games.', perGame('terms')));
 for (const g of games) {
   put(`g/${g.slug}/index.html`, gamePage(g));
+  if (g.daily) urls.push(`${url(g)}daily`);
   put(`g/${g.slug}/support/index.html`, supportPage(g));
   put(`g/${g.slug}/press/index.html`, pressPage(g));
   put(`g/${g.slug}/privacy/index.html`, privacyPage(g));
